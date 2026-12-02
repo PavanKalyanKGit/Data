@@ -7,6 +7,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+defaults:
+  run:
+    working-directory: dd
+
 jobs:
   windows:
     runs-on: windows-latest
@@ -18,8 +22,8 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          cache-dependency-path: dd/pom.xml
 
-      # Compiles, runs all unit / comparison tests (the build fails on any error) and creates target/datadiff-studio.jar
       - name: Build and test
         shell: pwsh
         run: mvn -B -ntp verify
@@ -29,10 +33,9 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: test-reports
-          path: target/surefire-reports
+          path: dd/target/surefire-reports
           if-no-files-found: ignore
 
-      # jpackage needs WiX 3.x to create the .exe installer
       - name: Ensure WiX Toolset
         shell: pwsh
         run: |
@@ -50,12 +53,12 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: DataDiffStudio-installer
-          path: dist/*.exe
+          path: dd/dist/*.exe
           if-no-files-found: error
 
       - name: Upload portable app
         uses: actions/upload-artifact@v5
         with:
           name: DataDiffStudio-portable
-          path: dist/*-portable.zip
+          path: dd/dist/*-portable.zip
           if-no-files-found: error
