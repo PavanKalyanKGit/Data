@@ -11,9 +11,9 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -26,10 +26,11 @@ jobs:
 
       - name: Upload test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: test-reports
           path: target/surefire-reports
+          if-no-files-found: ignore
 
       # jpackage needs WiX 3.x to create the .exe installer
       - name: Ensure WiX Toolset
@@ -46,14 +47,14 @@ jobs:
         run: ./packaging/build-windows.ps1 -Version 1.0.0
 
       - name: Upload installer
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: DataDiffStudio-installer
           path: dist/*.exe
           if-no-files-found: error
 
       - name: Upload portable app
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: DataDiffStudio-portable
           path: dist/*-portable.zip
