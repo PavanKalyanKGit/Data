@@ -1,0 +1,60 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # Compiles, runs all unit / comparison tests (the build fails on any error) and creates target/datadiff-studio.jar
+      - name: Build and test
+        shell: pwsh
+        run: mvn -B -ntp verify
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: target/surefire-reports
+
+      # jpackage needs WiX 3.x to create the .exe installer
+      - name: Ensure WiX Toolset
+        shell: pwsh
+        run: |
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) {
+            choco install wixtoolset --no-progress -y
+            $wix = Get-ChildItem "${env:ProgramFiles(x86)}" -Filter "WiX Toolset*" -Directory | Select-Object -First 1
+            "$($wix.FullName)\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          }
+
+      - name: Package (app image + installer)
+        shell: pwsh
+        run: ./packaging/build-windows.ps1 -Version 1.0.0
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: DataDiffStudio-installer
+          path: dist/*.exe
+          if-no-files-found: error
+
+      - name: Upload portable app
+        uses: actions/upload-artifact@v4
+        with:
+          name: DataDiffStudio-portable
+          path: dist/*-portable.zip
+          if-no-files-found: error
