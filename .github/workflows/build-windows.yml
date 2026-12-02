@@ -7,10 +7,6 @@ on:
   pull_request:
   workflow_dispatch:
 
-defaults:
-  run:
-    working-directory: dd
-
 jobs:
   windows:
     runs-on: windows-latest
@@ -22,7 +18,6 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-          cache-dependency-path: dd/pom.xml
 
       - name: Build and test
         shell: pwsh
@@ -33,7 +28,7 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: test-reports
-          path: dd/target/surefire-reports
+          path: target/surefire-reports
           if-no-files-found: ignore
 
       - name: Ensure WiX Toolset
@@ -53,12 +48,12 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: DataDiffStudio-installer
-          path: dd/dist/*.exe
+          path: dist/*.exe
           if-no-files-found: error
 
       - name: Upload portable app
         uses: actions/upload-artifact@v5
         with:
           name: DataDiffStudio-portable
-          path: dd/dist/*-portable.zip
+          path: dist/*-portable.zip
           if-no-files-found: error
